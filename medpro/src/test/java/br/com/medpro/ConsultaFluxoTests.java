@@ -41,6 +41,7 @@ class ConsultaFluxoTests {
     @Test
     void fluxoCompletoDeConsultas() throws Exception {
         mvc.perform(get("/consultas")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/error")).andExpect(status().isUnauthorized());
         mvc.perform(json(post("/login"), "{\"login\":\"admin@medpro.com\",\"senha\":\"errada\"}"))
                 .andExpect(status().isUnauthorized());
         token = JsonPath.read(mvc.perform(json(post("/login"), "{\"login\":\"admin@medpro.com\",\"senha\":\"123456\"}"))
@@ -56,6 +57,9 @@ class ConsultaFluxoTests {
 
         var segunda = LocalDate.now().plusDays(3).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
         var dezHoras = segunda.atTime(10, 0);
+
+        agendar(medico1, 999999L, dezHoras).andExpect(status().isNotFound());
+        agendar(999999L, paciente1, dezHoras).andExpect(status().isNotFound());
 
         var consulta1 = JsonPath.parse(agendar(medico1, paciente1, dezHoras)
                 .andExpect(status().isCreated())

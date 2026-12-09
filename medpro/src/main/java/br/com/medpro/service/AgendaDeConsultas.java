@@ -33,10 +33,10 @@ public class AgendaDeConsultas {
     @Transactional
     public DadosDetalhamentoConsulta agendar(DadosAgendamentoConsulta dados) {
         if (!pacienteRepository.existsById(dados.idPaciente())) {
-            throw new ValidacaoException("Id do paciente informado não existe.");
+            throw new EntityNotFoundException("Id do paciente informado não existe.");
         }
         if (dados.idMedico() != null && !medicoRepository.existsById(dados.idMedico())) {
-            throw new ValidacaoException("Id do médico informado não existe.");
+            throw new EntityNotFoundException("Id do médico informado não existe.");
         }
 
         validadoresAgendamento.forEach(v -> v.validar(dados));
